@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FDFCF8">
+<title>Ghetto Code — Impara Python da zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<style>
+  :root{
+    --bg:#FDFCF8; --fg:#1C1C1E; --surface:#FFFFFF;
+    --primary:#FFC300; --secondary:#00A6ED; --success:#58CC02; --danger:#FF4B4B;
+    --muted:#E5E5E5; --muted-fg:#737373; --border:#1C1C1E; --shadow:#1C1C1E;
+    --r:20px; --r-sm:12px; --sh:6px 6px 0 var(--shadow); --sh-sm:4px 4px 0 var(--shadow);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Outfit',sans-serif;background:var(--bg);color:var(--fg);
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);
+  }
+  h1,h2,h3,.brand,.num{font-family:'Fredoka',sans-serif;letter-spacing:-.02em}
+  code,pre,.mono{font-family:'JetBrains Mono',monospace}
+  button{font-family:inherit;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+
+  /* ---- neo-brutalist primitives ---- */
+  .card{background:var(--surface);border:3px solid var(--border);border-radius:var(--r);box-shadow:var(--sh)}
+  .btn{
+    display:inline-flex;align-items:center;gap:.5rem;justify-content:center;
+    border:3px solid var(--border);border-radius:14px;background:var(--surface);
+    font-weight:600;font-size:1rem;padding:.7rem 1.2rem;box-shadow:var(--sh-sm);
+    transition:transform .06s ease, box-shadow .06s ease;color:var(--fg)
+  }
+  .btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+  .btn:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}
+  .btn--primary{background:var(--primary)}
+  .btn--blue{background:var(--secondary);color:#fff}
+  .btn--green{background:var(--success);color:#fff}
+  .btn--lg{font-size:1.15rem;padding:.95rem 1.6rem;border-radius:16px}
+  .btn--block{display:flex;width:100%}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+  .pill{display:inline-flex;align-items:center;gap:.35rem;border:2.5px solid var(--border);
+    border-radius:999px;padding:.28rem .7rem;font-weight:600;font-size:.85rem;background:var(--surface)}
+  .eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-fg)}
+
+  /* ---- top bar ---- */
+  .topbar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:3px solid var(--border)}
+  .topbar__in{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem}
+  .brand{font-size:1.35rem;font-weight:700;display:flex;align-items:center;gap:.45rem}
+  .brand .dot{width:14px;height:14px;background:var(--primary);border:2.5px solid var(--border);border-radius:4px;transform:rotate(45deg)}
+  .stats{margin-left:auto;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+  .stat{display:flex;align-items:center;gap:.3rem;font-weight:600;font-size:.9rem;
+    border:2.5px solid var(--border);border-radius:999px;padding:.25rem .6rem;background:var(--surface)}
+  .stat .ic{font-size:1rem}
+  .stat--xp{background:var(--primary)} .stat--streak{background:#FFF3D1}
+  .hearts{display:flex;gap:.12rem}
+
+  /* ---- layout ---- */
+  .wrap{max-width:960px;margin:0 auto;padding:1.2rem 1rem 5.5rem}
+  .view{animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ---- bottom nav ---- */
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--surface);
+    border-top:3px solid var(--border);display:flex;padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom))}
+  .nav a{flex:1;text-align:center;font-size:.7rem;font-weight:600;color:var(--muted-fg);
+    padding:.35rem .1rem;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+  .nav a .ic{font-size:1.35rem}
+  .nav a.active{color:var(--fg);background:var(--primary);border:2.5px solid var(--border)}
+
+  /* ---- landing ---- */
+  .hero{text-align:center;padding:1.5rem 0 .5rem}
+  .hero h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.05}
+  .hero .hl{background:var(--primary);border:3px solid var(--border);border-radius:10px;padding:0 .3rem;
+    box-shadow:var(--sh-sm);display:inline-block;transform:rotate(-1.5deg)}
+  .hero p.sub{font-size:1.15rem;color:var(--muted-fg);max-width:34ch;margin:1rem auto 1.6rem}
+  .mascot{width:120px;height:120px;margin:0 auto 1rem;display:block}
+  .features{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:2.2rem}
+  @media(min-width:680px){.features{grid-template-columns:repeat(3,1fr)}}
+  .feat{padding:1.3rem}
+  .feat .ico{width:56px;height:56px;border:3px solid var(--border);border-radius:14px;display:grid;
+    place-items:center;font-size:1.6rem;box-shadow:var(--sh-sm);margin-bottom:.8rem}
+  .feat h3{font-size:1.2rem;margin-bottom:.3rem}
+  .feat p{font-size:.95rem;color:var(--muted-fg)}
+
+  /* ---- learning path ---- */
+  .unit{margin:2.2rem 0}
+  .unit__head{display:flex;align-items:center;gap:.8rem;background:var(--secondary);color:#fff;
+    border:3px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);padding:.9rem 1.1rem;margin-bottom:1.4rem}
+  .unit__head.locked{background:var(--muted);color:var(--muted-fg)}
+  .unit__head .u-n{font-family:'Fredoka';font-weight:700;font-size:1.3rem;background:rgba(255,255,255,.25);
+    border:2.5px solid var(--border);border-radius:10px;width:2.2rem;height:2.2rem;display:grid;place-items:center;color:var(--fg)}
+  .unit__head.locked .u-n{background:#fff}
+  .path{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.4rem}
+  .node{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+  .node .bubble{width:74px;height:74px;border:3.5px solid var(--border);border-radius:50%;
+    display:grid;place-items:center;font-size:1.9rem;box-shadow:var(--sh);background:var(--surface);
+    transition:transform .08s}
+  .node.done .bubble{background:var(--success);color:#fff}
+  .node.current .bubble{background:var(--primary);animation:bob 1.4s ease-in-out infinite}
+  .node.locked .bubble{background:var(--muted);color:var(--muted-fg);box-shadow:none;border-style:dashed}
+  .node.recap:not(.done):not(.locked) .bubble{background:var(--secondary);color:#fff}
+  .node.recap .label small{color:var(--secondary);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .node:not(.locked) .bubble:active{transform:translateY(3px)}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .node .label{font-weight:600;font-size:.92rem;text-align:center;max-width:15ch}
+  .node .label small{display:block;color:var(--muted-fg);font-weight:500;font-size:.78rem}
+  .node.current::after{content:"INIZIA";position:absolute;top:-14px;background:var(--fg);color:#fff;
+    font-family:'Fredoka';font-size:.65rem;font-weight:700;letter-spacing:.1em;padding:.15rem .5rem;
+    border-radius:8px;border:2px solid var(--border)}
+  .connector{width:5px;height:26px;background:var(--border);border-radius:3px;opacity:.35}
+
+  /* ---- lesson ---- */
+  .lesson-top{display:flex;align-items:center;gap:.8rem;margin-bottom:1.2rem}
+  .xbtn{width:42px;height:42px;flex:none;border:3px solid var(--border);border-radius:12px;background:var(--surface);
+    font-size:1.2rem;box-shadow:var(--sh-sm);display:grid;place-items:center}
+  .progress{flex:1;height:16px;border:3px solid var(--border);border-radius:999px;background:var(--surface);overflow:hidden}
+  .progress>i{display:block;height:100%;background:var(--success);width:0;transition:width .35s ease}
+  .theory h2{font-size:1.7rem;margin-bottom:.2rem}
+  .theory .kicker{color:var(--secondary);font-weight:700;font-family:'Fredoka'}
+  .theory .card{padding:1.3rem;margin-top:1.1rem}
+  .theory p{margin:.7rem 0}
+  .theory ul{margin:.6rem 0 .6rem 1.1rem}
+  .theory li{margin:.3rem 0}
+  .theory b{background:#FFF3D1;padding:0 .15rem;border-radius:4px}
+  pre.code{background:#1C1C1E;color:#F5F5F5;border-radius:var(--r-sm);padding:.9rem 1rem;overflow-x:auto;
+    font-size:.9rem;line-height:1.55;border:3px solid var(--border)}
+  pre.code .cm{color:#8A8F98} pre.code .st{color:#FFD166} pre.code .kw{color:#00A6ED} pre.code .fn{color:#58CC02}
+
+  .ex .q{font-size:1.25rem;font-weight:600;font-family:'Fredoka';margin-bottom:1rem}
+  .opts{display:flex;flex-direction:column;gap:.7rem}
+  .opt{text-align:left;padding:.9rem 1rem}
+  .opt.sel{background:#DDEEFF}
+  .opt.ok{background:var(--success);color:#fff}
+  .opt.no{background:var(--danger);color:#fff}
+  .blanks{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+  .chip{padding:.45rem .8rem;border:3px solid var(--border);border-radius:12px;background:var(--primary);
+    font-family:'JetBrains Mono';font-weight:600;box-shadow:var(--sh-sm)}
+  .chip.used{opacity:.35;pointer-events:none}
+  .slot{min-width:70px;min-height:2.4rem;border:3px dashed var(--border);border-radius:10px;
+    background:var(--surface);display:inline-flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono';font-weight:600;padding:0 .5rem}
+  .slot.filled{border-style:solid;background:#DDEEFF}
+  .codewrap{margin:1rem 0}
+  .editor{width:100%;min-height:150px;border:3px solid var(--border);border-radius:var(--r-sm);
+    background:#1C1C1E;color:#F5F5F5;font-family:'JetBrains Mono';font-size:.95rem;padding:.9rem 1rem;
+    resize:vertical;line-height:1.5;tab-size:4}
+  .editor:focus{outline:3px solid var(--secondary);outline-offset:2px}
+  .out{margin-top:.7rem;border:3px solid var(--border);border-radius:var(--r-sm);background:#0E0E10;color:#B7F5A0;
+    font-family:'JetBrains Mono';font-size:.9rem;padding:.8rem 1rem;min-height:2.6rem;white-space:pre-wrap;word-break:break-word}
+  .out .err{color:#FF8A8A}
+  .feedback{position:fixed;left:0;right:0;bottom:0;z-index:60;border-top:4px solid var(--border);
+    padding:1.1rem 1rem calc(1.1rem + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s ease}
+  .feedback.show{transform:none}
+  .feedback.win{background:#E5FFD6} .feedback.lose{background:#FFE0E0}
+  .feedback h3{font-size:1.3rem} .feedback p{font-size:.95rem;color:#333}
+  .feedback .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .feedback .row .txt{flex:1;min-width:180px}
+
+  /* ---- dashboard / leaderboard / glossary ---- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(min-width:560px){.grid2{grid-template-columns:repeat(4,1fr)}}
+  .kpi{padding:1.1rem;text-align:center}
+  .kpi .n{font-family:'Fredoka';font-weight:700;font-size:2rem}
+  .kpi .l{font-size:.78rem;color:var(--muted-fg);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .lb-row{display:flex;align-items:center;gap:.9rem;padding:.8rem 1rem;border:3px solid var(--border);
+    border-radius:14px;background:var(--surface);margin-bottom:.7rem;box-shadow:var(--sh-sm)}
+  .lb-row.me{background:var(--primary)}
+  .lb-row .rk{font-family:'Fredoka';font-weight:700;width:1.8rem;text-align:center}
+  .lb-row .av{width:38px;height:38px;border:2.5px solid var(--border);border-radius:10px;display:grid;place-items:center;font-size:1.1rem}
+  .lb-row .nm{flex:1;font-weight:600}
+  .lb-row .pts{font-family:'JetBrains Mono';font-weight:600}
+  .search{width:100%;border:3px solid var(--border);border-radius:14px;padding:.8rem 1rem;font-size:1rem;
+    font-family:inherit;box-shadow:var(--sh-sm);margin-bottom:1.2rem}
+  .search:focus{outline:3px solid var(--secondary);outline-offset:2px}
+  .gloss{display:grid;grid-template-columns:1fr;gap:.9rem}
+  @media(min-width:560px){.gloss{grid-template-columns:1fr 1fr}}
+  .term{padding:1rem 1.1rem}
+  .term h3{font-family:'JetBrains Mono';font-size:1.05rem;color:var(--secondary)}
+  .term p{font-size:.92rem;color:#333;margin-top:.25rem}
+
+  /* ---- tutor ---- */
+  .tutor-fab{position:fixed;right:1rem;bottom:calc(4.6rem + env(safe-area-inset-bottom));z-index:70;
+    width:60px;height:60px;border-radius:50%;background:var(--secondary);border:3.5px solid var(--border);
+    box-shadow:var(--sh);font-size:1.7rem;color:#fff;display:grid;place-items:center}
+  .tutor-fab:active{transform:translate(3px,3px);box-shadow:0 0 0}
+  .tutor-panel{position:fixed;inset:auto 0 0 0;z-index:80;max-width:520px;margin:0 auto;
+    background:var(--surface);border:3px solid var(--border);border-radius:var(--r) var(--r) 0 0;
+    box-shadow:0 -6px 0 var(--shadow);display:flex;flex-direction:column;max-height:78vh;transform:translateY(110%);transition:transform .28s ease}
+  .tutor-panel.show{transform:none}
+  .tutor-head{display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;border-bottom:3px solid var(--border);background:var(--secondary);color:#fff;border-radius:var(--r) var(--r) 0 0}
+  .tutor-head .av{width:38px;height:38px;border:2.5px solid var(--border);border-radius:10px;background:var(--primary);display:grid;place-items:center;font-size:1.3rem}
+  .tutor-head b{font-family:'Fredoka';font-size:1.1rem}
+  .tutor-head small{opacity:.85;display:block;font-weight:500}
+  .tutor-head .x{margin-left:auto;background:rgba(255,255,255,.25);border:2.5px solid var(--border);
+    border-radius:10px;width:34px;height:34px;color:#fff;font-size:1.1rem}
+  .tutor-body{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.7rem}
+  .msg{max-width:85%;padding:.6rem .85rem;border:2.5px solid var(--border);border-radius:14px;font-size:.92rem}
+  .msg.bot{background:#EAF6FF;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg.me{background:var(--primary);align-self:flex-end;border-bottom-right-radius:4px}
+  .msg pre{background:#1C1C1E;color:#F5F5F5;border-radius:8px;padding:.5rem .6rem;margin-top:.4rem;font-size:.82rem;overflow-x:auto}
+  .tutor-sugg{display:flex;gap:.4rem;flex-wrap:wrap;padding:0 1rem .6rem}
+  .tutor-sugg button{font-size:.78rem;padding:.35rem .6rem;border:2.5px solid var(--border);border-radius:999px;background:#FFF3D1;font-weight:600}
+  .tutor-input{display:flex;gap:.5rem;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));border-top:3px solid var(--border)}
+  .tutor-input input{flex:1;border:3px solid var(--border);border-radius:12px;padding:.6rem .8rem;font-family:inherit;font-size:.95rem}
+  .tutor-input input:focus{outline:3px solid var(--secondary);outline-offset:1px}
+  .tutor-input button{border:3px solid var(--border);border-radius:12px;background:var(--secondary);color:#fff;width:46px;font-size:1.2rem;box-shadow:var(--sh-sm)}
+
+  .overlay{position:fixed;inset:0;background:rgba(28,28,30,.35);z-index:75;opacity:0;pointer-events:none;transition:opacity .2s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .confetti{position:fixed;top:-10px;width:11px;height:16px;z-index:90;border:1.5px solid rgba(0,0,0,.3);border-radius:2px;pointer-events:none}
+  .center-empty{text-align:center;color:var(--muted-fg);padding:3rem 1rem}
+  .note{font-size:.85rem;color:var(--muted-fg);text-align:center;margin-top:1.4rem}
+  .loading-py{font-size:.8rem;color:var(--muted-fg);display:inline-flex;align-items:center;gap:.4rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Tutor -->
+<button class="tutor-fab" id="tutorFab" aria-label="Apri il tutor">🦉</button>
+<div class="overlay" id="overlay"></div>
+<div class="tutor-panel" id="tutorPanel" role="dialog" aria-label="Prof. Pytho">
+  <div class="tutor-head">
+    <div class="av">🦉</div>
+    <div><b>Prof. Pytho</b><small>Il tuo tutor. Chiedimi pure!</small></div>
+    <button class="x" id="tutorClose" aria-label="Chiudi">✕</button>
+  </div>
+  <div class="tutor-body" id="tutorBody"></div>
+  <div class="tutor-sugg" id="tutorSugg"></div>
+  <div class="tutor-input">
+    <input id="tutorInput" placeholder="Scrivi una domanda…" autocomplete="off">
+    <button id="tutorSend" aria-label="Invia">➤</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GHETTO CODE — piattaforma Python stile Duolingo (single-file)
+   Base ricostruita dalla design spec Emergent. Python reale via Skulpt.
+   ============================================================ */
+
+/* ---------------- STATO / PROGRESSO (localStorage) ---------------- */
+const KEY = 'ghetto_code_v1';
+const todayStr = () => new Date().toISOString().slice(0,10);
+const defaultState = () => ({ xp:0, hearts:5, maxHearts:5, streak:0, lastActive:null, completed:{}, heartDay:null });
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); return s ? {...defaultState(), ...s} : defaultState(); }
+  catch(e){ return defaultState(); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+let state = load();
+
+// hearts: refill piena ogni nuovo giorno
+if(state.heartDay !== todayStr()){ state.hearts = state.maxHearts; state.heartDay = todayStr(); save(); }
+
+const levelOf = xp => Math.floor(Math.sqrt(xp/50)) + 1;
+const xpForLevel = lv => Math.pow(lv-1,2)*50;
+
+function addXP(n){ state.xp += n; save(); }
+function loseHeart(){ if(state.hearts>0) state.hearts--; save(); }
+function touchStreak(){
+  const t = todayStr();
+  if(state.lastActive === t) return;
+  const y = new Date(Date.now()-864e5).toISOString().slice(0,10);
+  state.streak = (state.lastActive === y) ? state.streak+1 : 1;
+  state.lastActive = t; save();
+}
+
+/* ---------------- CONTENUTI: unità, lezioni, esercizi ---------------- */
+// Ogni esercizio: type quiz | fill | code
+const CURRICULUM = [
+  { id:'u1', title:'Primi passi', icon:'🚀', lessons:[
+    {
+      id:'l1', title:'Ciao, Python!', icon:'👋', xp:20,
+      theory:`<span class="kicker">Lezione 1</span><h2>Ciao, Python!</h2>
+        <div class="card"><p>Programmare vuol dire <b>dare istruzioni</b> al computer, una alla volta. Python le legge dall'alto verso il basso, come una ricetta.</p>
+        <p>La prima istruzione che impari è <b>print()</b>: serve a <b>mostrare qualcosa sullo schermo</b>. Quello che scrivi tra virgolette viene stampato così com'è.</p>
+        <pre class="code"><span class="fn">print</span>(<span class="st">"Ciao Ghetto FC!"</span>)</pre>
+        <p>Il testo tra <b>"virgolette"</b> si chiama <b>stringa</b>: è semplicemente del testo. Le parentesi dicono a <code>print</code> <i>cosa</i> stampare.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'A cosa serve <code>print()</code> in Python?',
+          options:['A mostrare qualcosa sullo schermo','A cancellare il codice','A stampare su carta con la stampante','A chiudere il programma'], answer:0 },
+        { type:'fill', q:'Completa: stampa la parola <code>Bari</code>.',
+          tokens:['print','input','"Bari"','Bari'], solution:['print','"Bari"'] },
+        { type:'code', q:'Scrivi il codice che stampa esattamente:  <b>Ghetto FC</b>',
+          starter:'# scrivi qui sotto\n', expect:'Ghetto FC\n', hint:'Usa print("Ghetto FC")' },
+      ]
+    },
+    {
+      id:'l1b', title:'Una riga, un\'istruzione', icon:'📏', xp:20,
+      theory:`<span class="kicker">Lezione 2</span><h2>Una riga, un'istruzione</h2>
+        <div class="card"><p>In Python ogni istruzione va <b>sulla sua riga</b>. Se vuoi stampare due cose, servono due <code>print</code>, uno sotto l'altro.</p>
+        <pre class="code"><span class="fn">print</span>(<span class="st">"Prima riga"</span>)
+<span class="fn">print</span>(<span class="st">"Seconda riga"</span>)</pre>
+        <p>Attento alle <b>maiuscole</b>: Python le distingue. <code>print</code> funziona, ma <code>Print</code> o <code>PRINT</code> danno errore. Il nome va scritto <b>esatto</b>.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Quale forma è corretta per stampare?',
+          options:['Print("ciao")','PRINT("ciao")','print("ciao")','stampa("ciao")'], answer:2 },
+        { type:'code', q:'Stampa due righe: prima <b>Ciao</b>, poi <b>Ghetto FC</b>.',
+          starter:'', expect:'Ciao\nGhetto FC\n', hint:'Due print separati: print("Ciao") e sotto print("Ghetto FC")' },
+      ]
+    },
+    {
+      id:'l1c', title:'I commenti', icon:'💭', xp:20,
+      theory:`<span class="kicker">Lezione 3</span><h2>I commenti</h2>
+        <div class="card"><p>Un <b>commento</b> è una nota per te, non per il computer. Inizia con <b>#</b>: tutto ciò che segue su quella riga viene <b>ignorato</b> da Python.</p>
+        <pre class="code"><span class="cm"># questo spiega cosa fa il codice</span>
+<span class="fn">print</span>(<span class="st">"Forza Ghetto"</span>)  <span class="cm"># anche qui a fine riga</span></pre>
+        <p>Servono per ricordarti (o spiegare a chi legge) <i>perché</i> hai scritto una cosa. Un buon programma è pieno di commenti utili.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa fa Python con una riga che inizia con <code>#</code>?',
+          options:['La stampa a schermo','La ignora completamente','Dà errore','La esegue due volte'], answer:1 },
+        { type:'code', q:'Scrivi un commento a piacere e, sotto, stampa <b>Python</b>.',
+          starter:'# ', expect:'Python\n', hint:'La riga con # viene ignorata, poi print("Python")' },
+      ]
+    },
+    {
+      id:'l1r', title:'Sfida: benvenuto', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Il tuo primo programma</h2>
+        <div class="card"><p>Mettiamo insieme <b>print</b>, righe multiple e commenti. Costruisci un piccolo biglietto di benvenuto.</p>
+        <p>Devi stampare <b>esattamente</b> queste tre righe:</p>
+        <pre class="code">GHETTO FC
+=========
+Benvenuto!</pre>
+        <p>Suggerimento: servono tre <code>print</code>, uno per riga.</p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa le tre righe del biglietto (vedi la teoria).',
+          starter:'# tre print, uno per riga\n', expect:'GHETTO FC\n=========\nBenvenuto!\n',
+          hint:'print("GHETTO FC") / print("=========") / print("Benvenuto!")' },
+      ]
+    },
+  ]},
+
+  { id:'u2', title:'Le variabili', icon:'📦', lessons:[
+    {
+      id:'l2', title:'Le variabili', icon:'📥', xp:25,
+      theory:`<span class="kicker">Lezione 1</span><h2>Le variabili</h2>
+        <div class="card"><p>Una <b>variabile</b> è come un <b>barattolo con un'etichetta</b>: le dai un nome e ci metti dentro un valore. Poi la riusi chiamandola per nome.</p>
+        <pre class="code"><span class="cm"># nome = valore</span>
+squadra = <span class="st">"Ghetto FC"</span>
+<span class="fn">print</span>(squadra)</pre>
+        <p>Il segno <b>=</b> non è l'uguale della matematica: significa <b>"metti dentro"</b>. Qui mettiamo la stringa <code>"Ghetto FC"</code> nel barattolo <code>squadra</code>.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa fa questa riga?  <code>citta = "Bari"</code>',
+          options:['Confronta citta con Bari','Mette la stringa "Bari" nella variabile citta','Stampa Bari','Dà errore'], answer:1 },
+        { type:'fill', q:'Metti il numero <code>90</code> nella variabile <code>minuti</code>.',
+          tokens:['minuti','=','90','"90"','print'], solution:['minuti','=','90'] },
+        { type:'code', q:'Crea una variabile <code>nome</code> con valore <b>Antonio</b> e stampala.',
+          starter:'nome = \n', expect:'Antonio\n', hint:'nome = "Antonio"  poi  print(nome)' },
+      ]
+    },
+    {
+      id:'l2b', title:'Nomi e valori', icon:'🏷️', xp:25,
+      theory:`<span class="kicker">Lezione 2</span><h2>Nomi e valori</h2>
+        <div class="card"><p>Regole per i nomi delle variabili: niente spazi (usa <code>_</code>), <b>non</b> possono iniziare con un numero, e Python distingue maiuscole. <code>x</code> dice poco, <code>numero_gol</code> dice tutto.</p>
+        <p>Puoi anche assegnare <b>più valori in una riga</b>:</p>
+        <pre class="code">gol, assist = 2, 1
+<span class="fn">print</span>(gol)     <span class="cm"># 2</span>
+<span class="fn">print</span>(assist)  <span class="cm"># 1</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Quale nome di variabile <b>non</b> è valido?',
+          options:['numero_gol','gol2','2gol','_temp'], answer:2 },
+        { type:'code', q:'In <b>una sola riga</b> metti <code>gol=2</code> e <code>assist=1</code>, poi stampa la loro somma.',
+          starter:'', expect:'3\n', hint:'gol, assist = 2, 1   poi   print(gol + assist)' },
+      ]
+    },
+    {
+      id:'l2c', title:'Mostrare le variabili', icon:'🖨️', xp:25,
+      theory:`<span class="kicker">Lezione 3</span><h2>Mostrare le variabili</h2>
+        <div class="card"><p>Dentro <code>print</code> puoi mettere <b>più cose separate da virgola</b>: Python le stampa con uno spazio in mezzo.</p>
+        <pre class="code">nome = <span class="st">"Bari"</span>
+<span class="fn">print</span>(<span class="st">"Citta:"</span>, nome)  <span class="cm"># Citta: Bari</span></pre>
+        <p>Così mescoli testo fisso e variabili senza fatica.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa stampa  <code>print("Gol:", 3)</code>?',
+          options:['Gol:3','Gol: 3','Gol 3','Gol:,3'], answer:1 },
+        { type:'code', q:'Crea <code>nome = "Bari"</code> e stampa  <b>Citta: Bari</b>  usando la virgola.',
+          starter:'nome = "Bari"\n', expect:'Citta: Bari\n', hint:'print("Citta:", nome)' },
+      ]
+    },
+    {
+      id:'l2r', title:'Sfida: carta d\'identità', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>La tua carta d'identità</h2>
+        <div class="card"><p>Usa le variabili per comporre una frase. Crea <code>nome = "Antonio"</code> e <code>citta = "Bari"</code>, poi stampa <b>esattamente</b>:</p>
+        <pre class="code">Antonio vive a Bari</pre></div>`,
+      exercises:[
+        { type:'code', q:'Con le due variabili, stampa la riga  <b>Antonio vive a Bari</b>.',
+          starter:'nome = "Antonio"\ncitta = "Bari"\n', expect:'Antonio vive a Bari\n',
+          hint:'print(nome, "vive a", citta)' },
+      ]
+    },
+  ]},
+
+  { id:'u3', title:'Tipi e numeri', icon:'🔢', lessons:[
+    {
+      id:'l3', title:'I tipi di dato', icon:'🧩', xp:25,
+      theory:`<span class="kicker">Lezione 1</span><h2>I tipi di dato</h2>
+        <div class="card"><p>Ogni valore ha un <b>tipo</b>. I principali per iniziare:</p>
+        <ul><li><b>str</b> — testo, tra virgolette: <code>"ciao"</code></li>
+        <li><b>int</b> — numero intero: <code>42</code></li>
+        <li><b>float</b> — numero con la virgola (punto): <code>3.14</code></li>
+        <li><b>bool</b> — vero o falso: <code>True</code> / <code>False</code></li></ul>
+        <p>La differenza conta: <code>5</code> è un numero (ci fai i conti), <code>"5"</code> è testo.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Di che tipo è  <code>3.14</code>?',
+          options:['int','float','str','bool'], answer:1 },
+        { type:'quiz', q:'Di che tipo è  <code>"42"</code>?',
+          options:['int','float','str','bool'], answer:2 },
+        { type:'code', q:'Crea <code>intero = 5</code> e <code>decimale = 5.0</code>, poi stampali (uno per riga).',
+          starter:'', expect:'5\n5.0\n', hint:'print(intero) e sotto print(decimale)' },
+      ]
+    },
+    {
+      id:'l3b', title:'Numeri e calcoli', icon:'➕', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Numeri e calcoli</h2>
+        <div class="card"><p>Python fa i conti con  <code>+  -  *  /</code>  e in più:</p>
+        <pre class="code"><span class="fn">print</span>(10 // 3)   <span class="cm"># 3  divisione intera</span>
+<span class="fn">print</span>(10 % 3)    <span class="cm"># 1  il resto</span>
+<span class="fn">print</span>(2 ** 3)    <span class="cm"># 8  potenza</span></pre>
+        <p>Occhio: <code>3 + 2</code> fa <code>5</code>, ma <code>"3" + "2"</code> (con virgolette) fa <code>"32"</code>: attacca due testi. Numero e testo sono cose diverse.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Quanto stampa  <code>print(2 ** 3)</code>?',
+          options:['6','8','9','23'], answer:1 },
+        { type:'quiz', q:'Quanto stampa  <code>print(10 % 3)</code>?',
+          options:['0','1','3','3.33'], answer:1 },
+        { type:'code', q:'Con  <code>a = 8</code>  e  <code>b = 5</code>, stampa la loro <b>somma</b>.',
+          starter:'a = 8\nb = 5\n', expect:'13\n', hint:'print(a + b)' },
+      ]
+    },
+    {
+      id:'l3c', title:'Convertire i tipi', icon:'🔄', xp:30,
+      theory:`<span class="kicker">Lezione 3</span><h2>Convertire i tipi (casting)</h2>
+        <div class="card"><p>A volte un numero arriva come <b>testo</b> (es. <code>"20"</code>) e non ci puoi fare i conti. Lo <b>converti</b> così:</p>
+        <pre class="code"><span class="fn">int</span>(<span class="st">"20"</span>)    <span class="cm"># 20  -> numero intero</span>
+<span class="fn">float</span>(<span class="st">"3.5"</span>) <span class="cm"># 3.5 -> decimale</span>
+<span class="fn">str</span>(42)      <span class="cm"># "42" -> testo</span></pre>
+        <p>Esempio: <code>int("10") + 5</code> dà <code>15</code>, mentre <code>"10" + 5</code> darebbe errore.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Quanto vale  <code>int("10") + 5</code>?',
+          options:['"105"','15','Errore','105'], answer:1 },
+        { type:'code', q:'La variabile  <code>eta = "20"</code>  è testo. Convertila in numero, aggiungi <b>1</b> e stampa.',
+          starter:'eta = "20"\n', expect:'21\n', hint:'print(int(eta) + 1)' },
+      ]
+    },
+    {
+      id:'l3r', title:'Sfida: differenza reti', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>La differenza reti</h2>
+        <div class="card"><p>Unisci variabili e numeri. Con <code>gol_fatti = 12</code> e <code>gol_subiti = 5</code>, calcola e stampa la <b>differenza reti</b>.</p>
+        <p>Output atteso:  <code>7</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa la differenza reti (gol fatti meno gol subiti).',
+          starter:'gol_fatti = 12\ngol_subiti = 5\n', expect:'7\n', hint:'print(gol_fatti - gol_subiti)' },
+      ]
+    },
+  ]},
+
+  { id:'u4', title:'Le stringhe', icon:'✍️', lessons:[
+    {
+      id:'l4', title:'Unire il testo', icon:'🔗', xp:25,
+      theory:`<span class="kicker">Lezione 1</span><h2>Unire il testo</h2>
+        <div class="card"><p>Puoi attaccare stringhe con <b>+</b> (concatenazione) o inserire variabili con una <b>f-string</b> (la <code>f</code> davanti e le <code>{ }</code> attorno al nome):</p>
+        <pre class="code">nome = <span class="st">"Bari"</span>
+<span class="fn">print</span>(<span class="st">"Ciao "</span> + nome)      <span class="cm"># Ciao Bari</span>
+<span class="fn">print</span>(f<span class="st">"Ciao {nome}"</span>)    <span class="cm"># Ciao Bari</span></pre>
+        <p>Con <code>+</code> gli spazi li metti tu; con la f-string scrivi la frase in modo naturale.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa vale  <code>"Ghe" + "tto"</code>?',
+          options:['Ghe tto','Ghetto','Ghetto (con errore)','Errore'], answer:1 },
+        { type:'code', q:'Con  <code>nome = "Bari"</code>  stampa  <b>Ciao Bari</b>  (con + oppure f-string).',
+          starter:'nome = "Bari"\n', expect:'Ciao Bari\n', hint:'print("Ciao " + nome)  oppure  print(f"Ciao {nome}")' },
+      ]
+    },
+    {
+      id:'l4b', title:'Indici e slicing', icon:'🔪', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Indici e slicing</h2>
+        <div class="card"><p>Una stringa è una sequenza di caratteri, numerati da <b>0</b>. Prendi un carattere con <code>[indice]</code> e una fetta con <code>[da:a]</code> (a escluso).</p>
+        <pre class="code">s = <span class="st">"Ghetto"</span>
+<span class="fn">print</span>(s[0])     <span class="cm"># G</span>
+<span class="fn">print</span>(s[0:3])   <span class="cm"># Ghe</span>
+<span class="fn">print</span>(<span class="fn">len</span>(s))   <span class="cm"># 6  quanti caratteri</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Data  <code>s = "Ghetto"</code>, quanto vale  <code>s[0]</code>?',
+          options:['G','h','o','Ghetto'], answer:0 },
+        { type:'quiz', q:'Quanto vale  <code>len("Bari")</code>?',
+          options:['3','4','5','"Bari"'], answer:1 },
+        { type:'code', q:'Data  <code>s = "Ghetto"</code>, stampa solo i <b>primi 3 caratteri</b>.',
+          starter:'s = "Ghetto"\n', expect:'Ghe\n', hint:'print(s[0:3])' },
+      ]
+    },
+    {
+      id:'l4c', title:'Trasformare il testo', icon:'🪄', xp:30,
+      theory:`<span class="kicker">Lezione 3</span><h2>Trasformare il testo</h2>
+        <div class="card"><p>Le stringhe hanno tanti <b>metodi</b> (funzioni attaccate col punto):</p>
+        <pre class="code">s = <span class="st">"ghetto"</span>
+<span class="fn">print</span>(s.upper())          <span class="cm"># GHETTO</span>
+<span class="fn">print</span>(s.replace(<span class="st">"g"</span>,<span class="st">"G"</span>))  <span class="cm"># Ghetto</span>
+<span class="fn">print</span>(<span class="st">"  ciao  "</span>.strip())   <span class="cm"># ciao (senza spazi ai lati)</span></pre>
+        <p>Utili anche <code>.lower()</code> (minuscolo) e <code>.title()</code> (Iniziali Maiuscole).</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa stampa  <code>print("bari".upper())</code>?',
+          options:['bari','Bari','BARI','BARI (errore)'], answer:2 },
+        { type:'code', q:'Data  <code>s = "ghetto fc"</code>, stampala tutta in <b>MAIUSCOLO</b>.',
+          starter:'s = "ghetto fc"\n', expect:'GHETTO FC\n', hint:'print(s.upper())' },
+      ]
+    },
+    {
+      id:'l4r', title:'Sfida: pulisci il nome', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Normalizza il nome</h2>
+        <div class="card"><p>Il nome arriva sporco di spazi e minuscolo:  <code>"  ghetto fc  "</code>. Stampalo <b>senza spazi ai lati</b> e in <b>MAIUSCOLO</b>.</p>
+        <p>Output atteso:  <code>GHETTO FC</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Pulisci e stampa il nome (togli gli spazi ai lati, poi maiuscolo).',
+          starter:'nome = "  ghetto fc  "\n', expect:'GHETTO FC\n', hint:'print(nome.strip().upper())' },
+      ]
+    },
+  ]},
+
+  { id:'u5', title:'Gli operatori', icon:'🧮', lessons:[
+    {
+      id:'l5', title:'I confronti', icon:'⚖️', xp:25,
+      theory:`<span class="kicker">Lezione 1</span><h2>I confronti</h2>
+        <div class="card"><p>Confrontare due valori dà un <b>booleano</b>: <code>True</code> (vero) o <code>False</code> (falso). Gli operatori sono:</p>
+        <pre class="code"><span class="fn">print</span>(5 &gt; 3)    <span class="cm"># True</span>
+<span class="fn">print</span>(4 == 5)   <span class="cm"># False  (== chiede "sono uguali?")</span>
+<span class="fn">print</span>(4 != 5)   <span class="cm"># True   (!= chiede "sono diversi?")</span></pre>
+        <p>Attento: <b>=</b> assegna, <b>==</b> confronta. Sono due cose diverse!</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa stampa  <code>print(5 &gt; 3)</code>?',
+          options:['True','False','5','Errore'], answer:0 },
+        { type:'quiz', q:'Cosa stampa  <code>print(4 == 5)</code>?',
+          options:['True','False','9','Errore'], answer:1 },
+        { type:'code', q:'Con  <code>a = 7</code>  e  <code>b = 4</code>, stampa se <b>a è maggiore di b</b>.',
+          starter:'a = 7\nb = 4\n', expect:'True\n', hint:'print(a > b)' },
+      ]
+    },
+    {
+      id:'l5b', title:'E, O, NON', icon:'🔗', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>E, O, NON</h2>
+        <div class="card"><p>Combini più condizioni con <b>and</b> (tutte vere), <b>or</b> (almeno una vera), <b>not</b> (inverte).</p>
+        <pre class="code"><span class="fn">print</span>(True <span class="kw">and</span> False)  <span class="cm"># False</span>
+<span class="fn">print</span>(True <span class="kw">or</span> False)   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="kw">not</span> True)       <span class="cm"># False</span></pre>
+        <p>Esempio utile: <code>x &gt; 1 and x &lt; 10</code> è vero solo se x sta <b>tra</b> 1 e 10.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa stampa  <code>print(True and False)</code>?',
+          options:['True','False','1','Errore'], answer:1 },
+        { type:'code', q:'Con  <code>x = 5</code>, stampa se x è <b>tra 1 e 10</b> (maggiore di 1 e minore di 10).',
+          starter:'x = 5\n', expect:'True\n', hint:'print(x > 1 and x < 10)' },
+      ]
+    },
+    {
+      id:'l5c', title:'Dentro o fuori (in)', icon:'🔎', xp:30,
+      theory:`<span class="kicker">Lezione 3</span><h2>Dentro o fuori: <code>in</code></h2>
+        <div class="card"><p>L'operatore <b>in</b> controlla se qualcosa è <b>contenuto</b> in qualcos'altro. Con le stringhe verifica se una parte è presente:</p>
+        <pre class="code"><span class="fn">print</span>(<span class="st">"ett"</span> <span class="kw">in</span> <span class="st">"Ghetto"</span>)  <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="st">"z"</span> <span class="kw">in</span> <span class="st">"Ghetto"</span>)    <span class="cm"># False</span></pre>
+        <p>Tornerà utilissimo più avanti anche con le liste.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa stampa  <code>print("ett" in "Ghetto")</code>?',
+          options:['True','False','ett','Errore'], answer:0 },
+        { type:'code', q:'Con  <code>parola = "Bari"</code>, stampa se contiene  <b>"ar"</b>.',
+          starter:'parola = "Bari"\n', expect:'True\n', hint:'print("ar" in parola)' },
+      ]
+    },
+    {
+      id:'l5r', title:'Sfida: sei promosso?', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Verifica promozione</h2>
+        <div class="card"><p>Con <code>punti = 78</code>, stampa <code>True</code> se il punteggio va <b>da 60 a 100</b> (promosso), altrimenti <code>False</code>. Usa un confronto con <b>and</b>.</p>
+        <p>Output atteso:  <code>True</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa se punti è compreso fra 60 e 100.',
+          starter:'punti = 78\n', expect:'True\n', hint:'print(punti >= 60 and punti <= 100)' },
+      ]
+    },
+  ]},
+
+  { id:'u6', title:'Prendere decisioni', icon:'🔀', lessons:[
+    {
+      id:'l6', title:'if / else', icon:'🚦', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>if / else</h2>
+        <div class="card"><p>Con <b>if</b> il programma sceglie cosa fare in base a una condizione. Se la condizione è vera esegue il blocco <b>indentato</b> (spostato a destra), altrimenti va nell'<b>else</b>.</p>
+        <pre class="code">voto = 6
+<span class="kw">if</span> voto &gt;= 6:
+    <span class="fn">print</span>(<span class="st">"Promosso"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Bocciato"</span>)</pre>
+        <p>Attenzione ai <b>due punti</b> <code>:</code> e all'<b>indentazione</b> (4 spazi): dicono a Python cosa sta "dentro" l'if.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa serve dopo la condizione di un <code>if</code>?',
+          options:['Un punto e virgola ;','I due punti :','Una virgola ,','Niente'], answer:1 },
+        { type:'code', q:'Con <code>voto = 6</code>, stampa <b>Promosso</b> se il voto è almeno 6, altrimenti <b>Bocciato</b>.',
+          starter:'voto = 6\n', expect:'Promosso\n',
+          hint:'if voto >= 6: (a capo, indentato) print("Promosso") ; else: print("Bocciato")' },
+      ]
+    },
+    {
+      id:'l7', title:'elif e match', icon:'🧭', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Più strade: elif</h2>
+        <div class="card"><p>Quando i casi sono più di due usi <b>elif</b> (else + if) per incatenare le condizioni. Python controlla dall'alto e si ferma alla prima vera.</p>
+        <pre class="code">punti = 78
+<span class="kw">if</span> punti &gt;= 90:
+    <span class="fn">print</span>(<span class="st">"A"</span>)
+<span class="kw">elif</span> punti &gt;= 60:
+    <span class="fn">print</span>(<span class="st">"B"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"C"</span>)</pre>
+        <p>Esiste anche <code>match</code> (una scelta multipla ordinata), che vedrai negli approfondimenti: fa un lavoro simile a tanti <code>elif</code>.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Nel codice qui sopra, con <code>punti = 78</code> cosa viene stampato?',
+          options:['A','B','C','A e B'], answer:1 },
+        { type:'code', q:'Con <code>punti = 78</code>: stampa <b>A</b> se ≥90, <b>B</b> se ≥60, altrimenti <b>C</b>.',
+          starter:'punti = 78\n', expect:'B\n',
+          hint:'if punti >= 90: "A" / elif punti >= 60: "B" / else: "C"' },
+      ]
+    },
+    {
+      id:'l6r', title:'Sfida: voto in lettere', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Voto in lettere</h2>
+        <div class="card"><p>Con <code>media = 7</code>, stampa la lettera: <b>A</b> se la media è ≥ 8, <b>B</b> se è ≥ 6, altrimenti <b>C</b>. Usa <code>if / elif / else</code>.</p>
+        <p>Output atteso:  <code>B</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa la lettera corrispondente alla media.',
+          starter:'media = 7\n', expect:'B\n',
+          hint:'if media >= 8: "A" / elif media >= 6: "B" / else: "C"' },
+      ]
+    },
+  ]},
+
+  { id:'u7', title:'Ripetere: i cicli', icon:'🔁', lessons:[
+    {
+      id:'l8', title:'Il ciclo while', icon:'♾️', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Il ciclo while</h2>
+        <div class="card"><p><b>while</b> ripete un blocco <b>finché</b> una condizione resta vera. Devi far avanzare qualcosa, o il ciclo non finisce mai!</p>
+        <pre class="code">n = 1
+<span class="kw">while</span> n &lt;= 3:
+    <span class="fn">print</span>(n)
+    n = n + 1   <span class="cm"># senza questo, ciclo infinito</span></pre>
+        <p>Stampa 1, 2, 3 e poi si ferma perché <code>n</code> diventa 4.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa succede se dimentichi di far crescere <code>n</code> nel <code>while</code>?',
+          options:['Il ciclo non parte','Il ciclo va all\'infinito','Python lo corregge','Stampa una volta sola'], answer:1 },
+        { type:'code', q:'Usa un <code>while</code> per stampare i numeri <b>1, 2, 3</b> (uno per riga).',
+          starter:'n = 1\n', expect:'1\n2\n3\n',
+          hint:'while n <= 3: (indentato) print(n) e poi n = n + 1' },
+      ]
+    },
+    {
+      id:'l9', title:'for e range', icon:'➰', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Il ciclo for e range</h2>
+        <div class="card"><p><b>for</b> ripete un numero preciso di volte. Con <b>range(a, b)</b> generi i numeri da <code>a</code> fino a <code>b</code> <b>escluso</b>.</p>
+        <pre class="code"><span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(1, 4):
+    <span class="fn">print</span>(i)      <span class="cm"># 1, poi 2, poi 3</span></pre>
+        <p>Più comodo del <code>while</code> quando sai quante volte ripetere.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Quali numeri produce  <code>range(1, 4)</code>?',
+          options:['1, 2, 3, 4','1, 2, 3','0, 1, 2, 3','1, 4'], answer:1 },
+        { type:'code', q:'Con un <code>for</code> e <code>range</code>, stampa i numeri <b>1, 2, 3</b>.',
+          starter:'', expect:'1\n2\n3\n',
+          hint:'for i in range(1, 4): (indentato) print(i)' },
+      ]
+    },
+    {
+      id:'l7r', title:'Sfida: la tabellina', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>La tabellina del 3</h2>
+        <div class="card"><p>Con un ciclo, stampa la tabellina del 3 fino al terzo multiplo: <code>3</code>, <code>6</code>, <code>9</code> (uno per riga).</p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa 3, 6, 9 usando un ciclo for.',
+          starter:'', expect:'3\n6\n9\n',
+          hint:'for i in range(1, 4): print(3 * i)' },
+      ]
+    },
+  ]},
+
+  { id:'u8', title:'Le liste', icon:'📚', lessons:[
+    {
+      id:'l10', title:'Creare e leggere liste', icon:'📋', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Creare e leggere liste</h2>
+        <div class="card"><p>Una <b>lista</b> tiene più valori in ordine, tra parentesi quadre. Ogni elemento ha un <b>indice</b> che parte da <b>0</b>.</p>
+        <pre class="code">squadre = [<span class="st">"Bari"</span>, <span class="st">"Lecce"</span>, <span class="st">"Foggia"</span>]
+<span class="fn">print</span>(squadre[0])   <span class="cm"># Bari</span>
+<span class="fn">print</span>(<span class="fn">len</span>(squadre))  <span class="cm"># 3</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Nella lista <code>["Bari","Lecce","Foggia"]</code>, quale indice ha "Lecce"?',
+          options:['0','1','2','3'], answer:1 },
+        { type:'code', q:'Data la lista, stampa il <b>primo</b> elemento.',
+          starter:'squadre = ["Bari", "Lecce", "Foggia"]\n', expect:'Bari\n',
+          hint:'print(squadre[0])' },
+      ]
+    },
+    {
+      id:'l11', title:'Modificare e sommare', icon:'🔧', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Modificare e sommare</h2>
+        <div class="card"><p>Aggiungi elementi con <b>.append()</b>, scorri con un <b>for</b>, somma i numeri con <b>sum()</b>.</p>
+        <pre class="code">numeri = [10, 20, 30]
+numeri.append(40)       <span class="cm"># ora [10, 20, 30, 40]</span>
+<span class="fn">print</span>(<span class="fn">sum</span>(numeri))     <span class="cm"># 100</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa fa  <code>lista.append("x")</code>?',
+          options:['Rimuove "x"','Aggiunge "x" in fondo','Conta gli elementi','Ordina la lista'], answer:1 },
+        { type:'code', q:'Data <code>numeri = [10, 20, 30]</code>, stampa la <b>somma</b> di tutti i valori.',
+          starter:'numeri = [10, 20, 30]\n', expect:'60\n',
+          hint:'print(sum(numeri))' },
+      ]
+    },
+    {
+      id:'l8r', title:'Sfida: la rosa', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Costruisci la rosa</h2>
+        <div class="card"><p>Parti da <code>rosa = ["Rossi", "Bianchi"]</code>. Aggiungi <b>"Verdi"</b> e poi stampa <b>quanti</b> giocatori ci sono.</p>
+        <p>Output atteso:  <code>3</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Aggiungi "Verdi" alla rosa e stampa il numero di giocatori.',
+          starter:'rosa = ["Rossi", "Bianchi"]\n', expect:'3\n',
+          hint:'rosa.append("Verdi")  poi  print(len(rosa))' },
+      ]
+    },
+  ]},
+
+  { id:'u9', title:'Tuple e insiemi', icon:'🎒', lessons:[
+    {
+      id:'l12', title:'Le tuple', icon:'📌', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Le tuple</h2>
+        <div class="card"><p>Una <b>tupla</b> è come una lista ma <b>non modificabile</b>: la usi per dati fissi (es. un risultato). Si scrive con le parentesi tonde.</p>
+        <pre class="code">risultato = (3, 1)
+<span class="fn">print</span>(risultato[0])   <span class="cm"># 3</span>
+casa, ospiti = risultato  <span class="cm"># "spacchetti" i valori</span>
+<span class="fn">print</span>(ospiti)         <span class="cm"># 1</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa distingue una tupla da una lista?',
+          options:['È più veloce da scrivere','Non si può modificare','Contiene solo numeri','Non ha indici'], answer:1 },
+        { type:'code', q:'Data <code>risultato = (3, 1)</code>, stampa il <b>primo</b> valore (i gol di casa).',
+          starter:'risultato = (3, 1)\n', expect:'3\n',
+          hint:'print(risultato[0])' },
+      ]
+    },
+    {
+      id:'l13', title:'Gli insiemi (set)', icon:'🧺', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Gli insiemi (set)</h2>
+        <div class="card"><p>Un <b>set</b> è una collezione <b>senza doppioni</b>: i valori ripetuti vengono contati una volta sola. Si scrive con le parentesi graffe.</p>
+        <pre class="code">numeri = {1, 2, 2, 3, 3, 3}
+<span class="fn">print</span>(<span class="fn">len</span>(numeri))   <span class="cm"># 3  (i doppioni spariscono)</span></pre>
+        <p>Utile per sapere quanti valori <b>diversi</b> hai.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Quanti elementi ha il set  <code>{1, 1, 2}</code>?',
+          options:['3','2','1','0'], answer:1 },
+        { type:'code', q:'Dato <code>numeri = {1, 2, 2, 3, 3, 3}</code>, stampa <b>quanti valori diversi</b> contiene.',
+          starter:'numeri = {1, 2, 2, 3, 3, 3}\n', expect:'3\n',
+          hint:'print(len(numeri))' },
+      ]
+    },
+    {
+      id:'l9r', title:'Sfida: valori unici', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Conta i valori unici</h2>
+        <div class="card"><p>Hai una lista di gol con dei doppioni: <code>gol = [1, 2, 2, 3, 1]</code>. Stampa <b>quanti valori diversi</b> ci sono (trasformala in set).</p>
+        <p>Output atteso:  <code>3</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa il numero di valori unici nella lista gol.',
+          starter:'gol = [1, 2, 2, 3, 1]\n', expect:'3\n',
+          hint:'print(len(set(gol)))' },
+      ]
+    },
+  ]},
+
+  { id:'u10', title:'I dizionari', icon:'🗂️', lessons:[
+    {
+      id:'l14', title:'Chiave e valore', icon:'🔑', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Chiave e valore</h2>
+        <div class="card"><p>Un <b>dizionario</b> associa una <b>chiave</b> a un <b>valore</b>, come una rubrica. Accedi al valore usando la chiave tra parentesi quadre.</p>
+        <pre class="code">giocatore = {<span class="st">"nome"</span>: <span class="st">"Rossi"</span>, <span class="st">"gol"</span>: 12}
+<span class="fn">print</span>(giocatore[<span class="st">"gol"</span>])   <span class="cm"># 12</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'In <code>{"nome": "Rossi"}</code>, cos\'è "nome"?',
+          options:['Il valore','La chiave','Una lista','Un errore'], answer:1 },
+        { type:'code', q:'Dato il dizionario, stampa il numero di <b>gol</b> del giocatore.',
+          starter:'giocatore = {"nome": "Rossi", "gol": 12}\n', expect:'12\n',
+          hint:'print(giocatore["gol"])' },
+      ]
+    },
+    {
+      id:'l15', title:'Sommare i valori', icon:'➗', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Sommare i valori</h2>
+        <div class="card"><p>Con <b>.values()</b> ottieni tutti i valori di un dizionario; li puoi sommare con <code>sum()</code>.</p>
+        <pre class="code">punti = {<span class="st">"Bari"</span>: 50, <span class="st">"Lecce"</span>: 45}
+<span class="fn">print</span>(<span class="fn">sum</span>(punti.values()))  <span class="cm"># 95</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa restituisce  <code>punti.values()</code>?',
+          options:['Le chiavi','I valori','Il numero di elementi','Niente'], answer:1 },
+        { type:'code', q:'Dato <code>punti = {"Bari": 50, "Lecce": 45}</code>, stampa la <b>somma</b> dei punti.',
+          starter:'punti = {"Bari": 50, "Lecce": 45}\n', expect:'95\n',
+          hint:'print(sum(punti.values()))' },
+      ]
+    },
+    {
+      id:'l10r', title:'Sfida: classifica gol', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Il totale dei gol</h2>
+        <div class="card"><p>Hai i gol di ogni giocatore in un dizionario: <code>gol = {"Rossi": 7, "Bianchi": 5, "Verdi": 9}</code>. Stampa il <b>totale</b> dei gol della squadra.</p>
+        <p>Output atteso:  <code>21</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa la somma di tutti i gol.',
+          starter:'gol = {"Rossi": 7, "Bianchi": 5, "Verdi": 9}\n', expect:'21\n',
+          hint:'print(sum(gol.values()))' },
+      ]
+    },
+  ]},
+
+  { id:'u11', title:'Le funzioni', icon:'⚙️', lessons:[
+    {
+      id:'l16', title:'def e return', icon:'🛠️', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>def e return</h2>
+        <div class="card"><p>Una <b>funzione</b> è un blocco di codice con un nome, che puoi riusare. La definisci con <b>def</b> e restituisci un risultato con <b>return</b>.</p>
+        <pre class="code"><span class="kw">def</span> <span class="fn">somma</span>(a, b):
+    <span class="kw">return</span> a + b
+
+<span class="fn">print</span>(somma(3, 4))   <span class="cm"># 7</span></pre>
+        <p>La scrivi una volta, la <b>chiami</b> quante vuoi con valori diversi.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'A cosa serve <code>return</code> in una funzione?',
+          options:['A stampare a schermo','A restituire un risultato','A ripetere il codice','A chiudere il programma'], answer:1 },
+        { type:'code', q:'Scrivi una funzione <code>somma(a, b)</code> che ritorna a+b, poi stampa <code>somma(3, 4)</code>.',
+          starter:'', expect:'7\n',
+          hint:'def somma(a, b): (indentato) return a + b ; poi print(somma(3, 4))' },
+      ]
+    },
+    {
+      id:'l17', title:'Parametri', icon:'🎛️', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>Parametri e argomenti</h2>
+        <div class="card"><p>I <b>parametri</b> sono i "buchi" che la funzione aspetta; gli <b>argomenti</b> sono i valori che passi quando la chiami.</p>
+        <pre class="code"><span class="kw">def</span> <span class="fn">saluta</span>(nome):
+    <span class="kw">return</span> <span class="st">"Ciao "</span> + nome
+
+<span class="fn">print</span>(saluta(<span class="st">"Bari"</span>))   <span class="cm"># Ciao Bari</span></pre></div>`,
+      exercises:[
+        { type:'code', q:'Scrivi <code>saluta(nome)</code> che ritorna <b>"Ciao " + nome</b>, poi stampa <code>saluta("Bari")</code>.',
+          starter:'', expect:'Ciao Bari\n',
+          hint:'def saluta(nome): return "Ciao " + nome ; print(saluta("Bari"))' },
+      ]
+    },
+    {
+      id:'l11r', title:'Sfida: differenza reti (funzione)', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Una funzione per la differenza reti</h2>
+        <div class="card"><p>Scrivi una funzione <code>diff(f, s)</code> che ritorna <b>f − s</b> (gol fatti meno subiti). Poi stampa <code>diff(12, 5)</code>.</p>
+        <p>Output atteso:  <code>7</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Definisci diff(f, s) e stampa diff(12, 5).',
+          starter:'', expect:'7\n',
+          hint:'def diff(f, s): return f - s ; print(diff(12, 5))' },
+      ]
+    },
+  ]},
+
+  { id:'u12', title:'Strumenti utili', icon:'🧰', lessons:[
+    {
+      id:'l18', title:'Moduli e math', icon:'📦', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Moduli e math</h2>
+        <div class="card"><p>Un <b>modulo</b> è una cassetta di attrezzi già pronti. Lo attivi con <b>import</b>. Il modulo <code>math</code> ha funzioni matematiche.</p>
+        <pre class="code"><span class="kw">import</span> math
+<span class="fn">print</span>(math.sqrt(81))   <span class="cm"># 9.0  (radice quadrata)</span></pre>
+        <p>Esistono tanti moduli: <code>random</code> (numeri casuali), <code>datetime</code> (date). Si usano tutti così, con <code>import</code>.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa fa la parola chiave <code>import</code>?',
+          options:['Stampa un modulo','Attiva un modulo da usare','Crea una variabile','Chiude il programma'], answer:1 },
+        { type:'code', q:'Importa <code>math</code> e stampa la <b>radice quadrata di 81</b>.',
+          starter:'import math\n', expect:'9.0\n',
+          hint:'print(math.sqrt(81))' },
+      ]
+    },
+    {
+      id:'l19', title:'None e try/except', icon:'🛡️', xp:30,
+      theory:`<span class="kicker">Lezione 2</span><h2>None e gestire gli errori</h2>
+        <div class="card"><p><b>None</b> è il valore "niente / vuoto". <b>try/except</b> ti fa provare qualcosa e <b>catturare l'errore</b> invece di far crashare il programma.</p>
+        <pre class="code"><span class="kw">try</span>:
+    x = <span class="fn">int</span>(<span class="st">"ciao"</span>)     <span class="cm"># questo dà errore</span>
+<span class="kw">except</span>:
+    <span class="fn">print</span>(<span class="st">"Errore gestito"</span>)</pre>
+        <p>Utile quando l'utente inserisce dati sbagliati. (Per leggere input dall'utente si usa <code>input()</code>, che qui nell'editor non è interattivo.)</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa rappresenta <code>None</code>?',
+          options:['Zero','Il valore "niente"','Un errore','La lettera N'], answer:1 },
+        { type:'code', q:'Usa <code>try/except</code>: prova <code>int("ciao")</code> e se fallisce stampa <b>Errore gestito</b>.',
+          starter:'', expect:'Errore gestito\n',
+          hint:'try: (indentato) int("ciao") ; except: (indentato) print("Errore gestito")' },
+      ]
+    },
+    {
+      id:'l12r', title:'Sfida: radice arrotondata', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>Radice arrotondata</h2>
+        <div class="card"><p>Importa <code>math</code> e stampa la radice quadrata di <b>2</b>, arrotondata a <b>2 decimali</b> con <code>round()</code>.</p>
+        <p>Output atteso:  <code>1.41</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa round(math.sqrt(2), 2).',
+          starter:'import math\n', expect:'1.41\n',
+          hint:'print(round(math.sqrt(2), 2))' },
+      ]
+    },
+  ]},
+
+  { id:'u13', title:'Testo avanzato', icon:'🔤', lessons:[
+    {
+      id:'l20', title:'Formattare i numeri', icon:'🧵', xp:30,
+      theory:`<span class="kicker">Lezione 1</span><h2>Formattare i numeri</h2>
+        <div class="card"><p>Spesso vuoi mostrare un numero "pulito". <b>round(numero, decimali)</b> lo arrotonda. Le <b>f-string</b> lo inseriscono nel testo.</p>
+        <pre class="code">prezzo = 3.14159
+<span class="fn">print</span>(<span class="fn">round</span>(prezzo, 2))   <span class="cm"># 3.14</span>
+<span class="fn">print</span>(f<span class="st">"Costa {prezzo} euro"</span>)</pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa fa  <code>round(3.14159, 2)</code>?',
+          options:['Arrotonda a 3.14','Arrotonda a 3','Dà 314','Dà errore'], answer:0 },
+        { type:'code', q:'Dato <code>prezzo = 3.14159</code>, stampalo arrotondato a <b>2 decimali</b>.',
+          starter:'prezzo = 3.14159\n', expect:'3.14\n',
+          hint:'print(round(prezzo, 2))' },
+      ]
+    },
+    {
+      id:'l21', title:'Espressioni regolari', icon:'🔍', xp:25,
+      theory:`<span class="kicker">Lezione 2</span><h2>Espressioni regolari (RegEx)</h2>
+        <div class="card"><p>Le <b>espressioni regolari</b> servono a <b>cercare schemi</b> in un testo: un'email, un numero di telefono, una parola. Si usano col modulo <code>re</code>.</p>
+        <pre class="code"><span class="kw">import</span> re
+re.search(<span class="st">"gol"</span>, <span class="st">"tre gol"</span>)   <span class="cm"># trovato!</span></pre>
+        <p>È un argomento avanzato: per ora ti basta sapere <b>a cosa serve</b>. Ci torneremo con esempi pratici.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'A cosa servono principalmente le espressioni regolari?',
+          options:['A fare calcoli','A cercare schemi in un testo','A creare grafici','A ordinare numeri'], answer:1 },
+        { type:'quiz', q:'Quale modulo si usa per le RegEx in Python?',
+          options:['math','re','random','os'], answer:1 },
+      ]
+    },
+    {
+      id:'l13r', title:'Sfida: media arrotondata', icon:'🎯', xp:45, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>La media, pulita</h2>
+        <div class="card"><p>Con <code>media = 3.74</code>, stampala arrotondata a <b>1 decimale</b>.</p>
+        <p>Output atteso:  <code>3.7</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa la media arrotondata a un decimale.',
+          starter:'media = 3.74\n', expect:'3.7\n',
+          hint:'print(round(media, 1))' },
+      ]
+    },
+  ]},
+
+  { id:'u14', title:'Oggetti e classi', icon:'🏛️', lessons:[
+    {
+      id:'l22', title:'Classi e oggetti', icon:'🧱', xp:35,
+      theory:`<span class="kicker">Lezione 1</span><h2>Classi e oggetti</h2>
+        <div class="card"><p>Una <b>classe</b> è uno stampo; un <b>oggetto</b> è un pezzo creato da quello stampo. <code>__init__</code> prepara l'oggetto, <code>self</code> è "questo oggetto qui".</p>
+        <pre class="code"><span class="kw">class</span> <span class="fn">Giocatore</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nome):
+        self.nome = nome
+
+g = Giocatore(<span class="st">"Rossi"</span>)
+<span class="fn">print</span>(g.nome)   <span class="cm"># Rossi</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cos\'è <code>self</code> dentro una classe?',
+          options:['Un modulo','L\'oggetto stesso','Un numero','Una lista'], answer:1 },
+        { type:'code', q:'Crea la classe <code>Giocatore</code> con un <code>nome</code>, poi crea <code>g = Giocatore("Rossi")</code> e stampa <code>g.nome</code>.',
+          starter:'', expect:'Rossi\n',
+          hint:'class Giocatore: / def __init__(self, nome): / self.nome = nome ; poi g = Giocatore("Rossi") ; print(g.nome)' },
+      ]
+    },
+    {
+      id:'l23', title:'Ereditarietà', icon:'🌳', xp:35,
+      theory:`<span class="kicker">Lezione 2</span><h2>Ereditarietà</h2>
+        <div class="card"><p>Una classe può <b>ereditare</b> da un'altra, riusandone il codice. <code>Giocatore</code> eredita tutto da <code>Persona</code> e ci aggiunge (o cambia) qualcosa.</p>
+        <pre class="code"><span class="kw">class</span> <span class="fn">Persona</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nome):
+        self.nome = nome
+    <span class="kw">def</span> <span class="fn">saluta</span>(self):
+        <span class="kw">return</span> <span class="st">"Sono "</span> + self.nome
+
+<span class="kw">class</span> <span class="fn">Giocatore</span>(Persona):
+    <span class="kw">pass</span>
+
+g = Giocatore(<span class="st">"Rossi"</span>)
+<span class="fn">print</span>(g.saluta())   <span class="cm"># Sono Rossi</span></pre></div>`,
+      exercises:[
+        { type:'quiz', q:'Cosa vuol dire che <code>Giocatore(Persona)</code> eredita da Persona?',
+          options:['La cancella','Ne riusa metodi e attributi','La copia a mano','Dà errore'], answer:1 },
+        { type:'code', q:'Ricrea l\'esempio: <code>Giocatore</code> eredita da <code>Persona</code>. Crea <code>g = Giocatore("Rossi")</code> e stampa <code>g.saluta()</code>.',
+          starter:'', expect:'Sono Rossi\n',
+          hint:'class Persona con __init__ e saluta ; class Giocatore(Persona): pass ; print(g.saluta())' },
+      ]
+    },
+    {
+      id:'l14r', title:'Sfida: la classe Partita', icon:'🎯', xp:50, recap:true,
+      theory:`<span class="kicker">Sfida di sezione</span><h2>La classe Partita</h2>
+        <div class="card"><p>Crea una classe <code>Partita</code> con due valori (gol fatti <code>f</code> e subiti <code>s</code>) e un metodo <code>diff()</code> che ritorna <b>f − s</b>. Crea <code>Partita(12, 5)</code> e stampa il risultato di <code>diff()</code>.</p>
+        <p>Output atteso:  <code>7</code></p></div>`,
+      exercises:[
+        { type:'code', q:'Definisci Partita con diff(), poi stampa il diff di Partita(12, 5).',
+          starter:'', expect:'7\n',
+          hint:'class Partita: __init__(self, f, s) salva self.f e self.s ; def diff(self): return self.f - self.s' },
+      ]
+    },
+  ]},
+
+  { id:'u15', title:'Lavorare con i file', icon:'📁', lessons:[
+    {
+      id:'l24', title:'Leggere e scrivere file', icon:'💾', xp:35,
+      theory:`<span class="kicker">Lezione 1</span><h2>Leggere e scrivere file</h2>
+        <div class="card"><p>Con <b>open()</b> apri un file: modo <code>"r"</code> per leggere, <code>"w"</code> per scrivere. Leggendo un file di testo ottieni le <b>righe</b>, che puoi trattare come una lista.</p>
+        <pre class="code"><span class="cm"># in un computer vero:</span>
+<span class="cm"># f = open("squadre.txt", "r")</span>
+<span class="cm"># righe = f.read().split("\\n")</span>
+
+righe = [<span class="st">"Bari"</span>, <span class="st">"Lecce"</span>, <span class="st">"Foggia"</span>]  <span class="cm"># le righe lette</span>
+<span class="fn">print</span>(<span class="fn">len</span>(righe))   <span class="cm"># 3 righe</span></pre>
+        <p>Qui nel browser simuliamo il contenuto con una lista, ma il ragionamento (contare/scorrere le righe) è identico.</p></div>`,
+      exercises:[
+        { type:'quiz', q:'Con quale modo apri un file <b>in scrittura</b>?',
+          options:['"r"','"w"','"read"','"open"'], answer:1 },
+        { type:'code', q:'Data <code>righe = ["Bari", "Lecce", "Foggia"]</code> (le righe di un file), stampa <b>quante righe</b> ci sono.',
+          starter:'righe = ["Bari", "Lecce", "Foggia"]\n', expect:'3\n',
+          hint:'print(len(righe))' },
+      ]
+    },
+  ]},
+
+  { id:'u16', title:'Progetto finale', icon:'🏆', lessons:[
+    {
+      id:'l25', title:'Fanta-Ghetto in Python', icon:'⚽', xp:80, recap:true,
+      theory:`<span class="kicker">Progetto finale</span><h2>Fanta-Ghetto in Python</h2>
+        <div class="card"><p>Ci sei! Mettiamo insieme dizionari, <code>sum</code> e le comprehension. Hai i fantapunti dei tuoi giocatori:</p>
+        <pre class="code">giocatori = {<span class="st">"Rossi"</span>: 7, <span class="st">"Bianchi"</span>: 5, <span class="st">"Verdi"</span>: 9}</pre>
+        <p>Due obiettivi: il <b>totale</b> dei fantapunti, e <b>quanti</b> giocatori valgono almeno 7. Bravo, questo è codice vero da programmatore.</p></div>`,
+      exercises:[
+        { type:'code', q:'Stampa il totale dei fantapunti nel formato  <b>Totale: 21</b>  (usa print con la virgola).',
+          starter:'giocatori = {"Rossi": 7, "Bianchi": 5, "Verdi": 9}\n', expect:'Totale: 21\n',
+          hint:'print("Totale:", sum(giocatori.values()))' },
+        { type:'code', q:'Stampa <b>quanti</b> giocatori hanno almeno 7 punti.',
+          starter:'giocatori = {"Rossi": 7, "Bianchi": 5, "Verdi": 9}\n', expect:'2\n',
+          hint:'print(len([p for p in giocatori.values() if p >= 7]))' },
+      ]
+    },
+  ]},
+];
+
+// indice piatto delle lezioni giocabili (con esercizi)
+const PLAYABLE = {};
+CURRICULUM.forEach(u => u.lessons.forEach(l => { if(l.exercises) PLAYABLE[l.id] = {...l, unitId:u.id}; }));
+const ORDER = CURRICULUM.flatMap(u => u.lessons.map(l => l.id));
+const isDone = id => !!state.completed[id];
+function isUnlocked(id){
+  const i = ORDER.indexOf(id);
+  if(i<=0) return true;
+  // sbloccata se la precedente è completata E la lezione ha esercizi
+  return isDone(ORDER[i-1]) && !!PLAYABLE[id];
+}
+
+/* ---------------- GLOSSARIO ---------------- */
+const GLOSSARY = [
+  ['print()','Mostra un valore sullo schermo. Tutto ciò che metti tra parentesi viene stampato.'],
+  ['variabile','Un contenitore con un nome a cui associ un valore, per riusarlo dopo.'],
+  ['stringa','Del testo racchiuso tra virgolette, es. "ciao". Anche i numeri tra virgolette diventano testo.'],
+  ['int','Un numero intero, senza virgola, es. 42.'],
+  ['float','Un numero con la virgola (punto in Python), es. 3.14.'],
+  ['=','Assegnazione: mette un valore dentro una variabile. Non è il "=" della matematica.'],
+  ['commento','Una nota per l\'umano che inizia con #. Python la ignora.'],
+  ['f-string','Un modo comodo per inserire variabili nel testo: f"Ciao {nome}".'],
+  ['errore','Un messaggio di Python quando qualcosa non va: dice riga e tipo di problema. È normale!'],
+  ['+','Con i numeri somma; con le stringhe le unisce (concatena).'],
+];
+
+/* ---------------- ROUTER ---------------- */
+const app = document.getElementById('app');
+function go(hash){ location.hash = hash; }
+function router(){
+  const h = location.hash.replace(/^#\/?/,'') || '';
+  const [base, param] = h.split('/');
+  window.scrollTo(0,0);
+  hideFeedback();
+  if(base==='' || base==='home') return renderLanding();
+  if(base==='percorso') return renderPath();
+  if(base==='lezione') return renderLesson(param);
+  if(base==='profilo') return renderProfile();
+  if(base==='classifica') return renderLeaderboard();
+  if(base==='glossario') return renderGlossary();
+  renderLanding();
+}
+window.addEventListener('hashchange', ()=>{ router(); syncTutorContext(); });
+
+/* ---------------- COMPONENTI RIUSABILI ---------------- */
+function topbar(){
+  const hearts = Array.from({length:state.maxHearts},(_,i)=>
+    `<span>${i<state.hearts?'❤️':'🤍'}</span>`).join('');
+  return `<div class="topbar"><div class="topbar__in">
+    <div class="brand"><span class="dot"></span>Ghetto<span style="color:var(--secondary)">Code</span></div>
+    <div class="stats">
+      <span class="stat stat--streak"><span class="ic">🔥</span>${state.streak}</span>
+      <span class="stat stat--xp"><span class="ic">⭐</span>${state.xp}</span>
+      <span class="stat"><span class="hearts">${hearts}</span></span>
+    </div>
+  </div></div>`;
+}
+function bottomnav(active){
+  const items = [['percorso','🗺️','Percorso'],['classifica','🏅','Classifica'],['glossario','📖','Glossario'],['profilo','👤','Profilo']];
+  return `<nav class="nav">${items.map(([r,ic,l])=>
+    `<a href="#/${r}" class="${active===r?'active':''}"><span class="ic">${ic}</span>${l}</a>`).join('')}</nav>`;
+}
+
+/* ---------------- LANDING ---------------- */
+function renderLanding(){
+  const started = Object.keys(state.completed).length>0;
+  app.innerHTML = topbar() + `
+  <div class="view wrap">
+    <section class="hero">
+      ${owlSVG()}
+      <h1>Impara a programmare<br><span class="hl">da zero assoluto</span></h1>
+      <p class="sub">Niente basi richieste. Lezioni piccole, esercizi veri con Python che gira davvero, e un tutor sempre con te.</p>
+      <button class="btn btn--primary btn--lg" id="start">${started?'Riprendi il percorso':'Inizia ora'} →</button>
+    </section>
+    <div class="features">
+      <div class="card feat"><div class="ico" style="background:var(--primary)">💡</div><h3>Impari facendo</h3><p>Quiz, riempi-il-vuoto e sfide di codice reale. Scrivi Python e lo esegui subito.</p></div>
+      <div class="card feat"><div class="ico" style="background:var(--secondary);color:#fff">🦉</div><h3>Prof. Pytho</h3><p>Non capisci qualcosa? Il tutor spiega in italiano, con esempi semplici, quando vuoi.</p></div>
+      <div class="card feat"><div class="ico" style="background:var(--success);color:#fff">🏆</div><h3>Gioca e cresci</h3><p>XP, livelli, streak giornaliera e vite: ogni giorno un piccolo traguardo.</p></div>
+    </div>
+    <p class="note">Progressi salvati sul tuo dispositivo · funziona anche da telefono</p>
+  </div>` + bottomnav('');
+  document.getElementById('start').onclick = ()=> go('/percorso');
+}
+
+/* ---------------- LEARNING PATH ---------------- */
+function renderPath(){
+  let html = topbar() + `<div class="view wrap"><h1 style="font-size:1.9rem;margin-bottom:.2rem">Il tuo percorso</h1>
+    <p style="color:var(--muted-fg);margin-bottom:.5rem">Livello ${levelOf(state.xp)} · ${state.xp} XP</p>`;
+  CURRICULUM.forEach((u,ui)=>{
+    const unitOpen = u.lessons.some(l=>PLAYABLE[l.id]) &&
+      (ui===0 || CURRICULUM[ui-1].lessons.every(l=>isDone(l.id)));
+    html += `<section class="unit"><div class="unit__head ${unitOpen?'':'locked'}">
+      <span class="u-n">${ui+1}</span><div><div style="font-size:.72rem;font-weight:600;opacity:.8;letter-spacing:.1em">UNITÀ ${ui+1}</div>
+      <div style="font-family:'Fredoka';font-weight:700;font-size:1.15rem">${u.icon} ${u.title}</div></div>
+      ${unitOpen?'':'<span style="margin-left:auto;font-size:1.3rem">🔒</span>'}</div><div class="path">`;
+    u.lessons.forEach((l,li)=>{
+      const done = isDone(l.id), unlocked = isUnlocked(l.id), current = unlocked && !done;
+      const cls = (done?'done':(current?'current':(unlocked?'':'locked'))) + (l.recap?' recap':'');
+      const icon = done?'✓':(unlocked?(l.icon||'📘'):'🔒');
+      const tag = PLAYABLE[l.id] ? (l.recap?'<small>sfida di sezione</small>':'') : '<small>presto</small>';
+      html += `<div class="node ${cls}" data-id="${l.id}" data-play="${unlocked?1:0}">
+        <div class="bubble">${icon}</div>
+        <div class="label">${l.title}${tag}</div></div>`;
+      if(li<u.lessons.length-1) html += `<div class="connector"></div>`;
+    });
+    html += `</div></section>`;
+  });
+  html += `</div>` + bottomnav('percorso');
+  app.innerHTML = html;
+  app.querySelectorAll('.node').forEach(n=>{
+    n.onclick = ()=>{
+      const id = n.dataset.id;
+      if(n.dataset.play!=='1'){ toast('Completa prima la lezione precedente 🔒'); return; }
+      if(!PLAYABLE[id]){ toast('Questa lezione arriva presto! Sto scrivendo i contenuti ✍️'); return; }
+      go('/lezione/'+id);
+    };
+  });
+}
+
+/* ---------------- LESSON ENGINE ---------------- */
+let LS = null; // stato lezione corrente
+function renderLesson(id){
+  const lesson = PLAYABLE[id];
+  if(!lesson){ go('/percorso'); return; }
+  LS = { id, lesson, phase:'theory', step:0, correct:0 };
+  drawLesson();
+}
+function drawLesson(){
+  const {lesson} = LS;
+  const total = lesson.exercises.length;
+  const pct = LS.phase==='theory'?0:Math.round((LS.step)/total*100);
+  let inner;
+  if(LS.phase==='theory'){
+    inner = `<div class="theory">${lesson.theory}
+      <button class="btn btn--green btn--lg btn--block" id="startEx" style="margin-top:1.4rem">Inizia gli esercizi →</button></div>`;
+  } else {
+    inner = renderExercise(lesson.exercises[LS.step]);
+  }
+  app.innerHTML = topbar() + `<div class="view wrap">
+    <div class="lesson-top">
+      <button class="xbtn" id="quit" aria-label="Esci">✕</button>
+      <div class="progress"><i style="width:${pct}%"></i></div>
+      <span class="pill">${LS.phase==='theory'?'📖':'⭐ '+lesson.xp}</span>
+    </div>
+    <div class="ex" id="exArea">${inner}</div>
+  </div>` + feedbackBar();
+  document.getElementById('quit').onclick = ()=>{ if(confirm('Uscire dalla lezione? I progressi di questa sessione andranno persi.')) go('/percorso'); };
+  if(LS.phase==='theory'){ document.getElementById('startEx').onclick = ()=>{ LS.phase='ex'; LS.step=0; drawLesson(); }; }
+  else bindExercise(lesson.exercises[LS.step]);
+  syncTutorContext();
+}
+
+function renderExercise(ex){
+  if(ex.type==='quiz'){
+    return `<div class="q">${ex.q}</div><div class="opts">${
+      ex.options.map((o,i)=>`<button class="btn opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  }
+  if(ex.type==='fill'){
+    return `<div class="q">${ex.q}</div>
+      <div id="slots" class="blanks"></div>
+      <div id="bank" class="blanks">${ex.tokens.map((t,i)=>`<button class="chip" data-t="${i}">${t}</button>`).join('')}</div>
+      <button class="btn btn--blue btn--block" id="fillCheck" style="margin-top:1rem" disabled>Verifica</button>`;
+  }
+  if(ex.type==='code'){
+    return `<div class="q">${ex.q}</div>
+      <div class="codewrap">
+        <textarea class="editor" id="editor" spellcheck="false">${ex.starter||''}</textarea>
+        <div style="display:flex;gap:.6rem;margin-top:.6rem">
+          <button class="btn btn--blue" id="runBtn">▶ Esegui</button>
+          <button class="btn" id="hintBtn">💡 Aiuto</button>
+          <button class="btn btn--green" id="codeCheck" style="margin-left:auto">Verifica</button>
+        </div>
+        <div class="out" id="out"><span class="loading-py" id="pyStatus"></span></div>
+      </div>`;
+  }
+}
+
+function bindExercise(ex){
+  if(ex.type==='quiz'){
+    let answered=false;
+    app.querySelectorAll('.opt').forEach(btn=>{
+      btn.onclick=()=>{
+        if(answered) return; answered=true;
+        const i=+btn.dataset.i, ok=i===ex.answer;
+        btn.classList.add(ok?'ok':'no');
+        if(!ok) app.querySelector(`.opt[data-i="${ex.answer}"]`).classList.add('ok');
+        judge(ok, ok?'Esatto! 💪':'Non ci siamo. La risposta giusta è evidenziata in verde.');
+      };
+    });
+  }
+  if(ex.type==='fill'){
+    const picked=[]; const need=ex.solution.length;
+    const slots=document.getElementById('slots'), bank=document.getElementById('bank'), chk=document.getElementById('fillCheck');
+    const redraw=()=>{
+      slots.innerHTML = picked.length?picked.map((ti,idx)=>`<span class="slot filled" data-idx="${idx}">${ex.tokens[ti]}</span>`).join(' '):'<span class="slot"> </span>';
+      bank.querySelectorAll('.chip').forEach(c=> c.classList.toggle('used', picked.includes(+c.dataset.t)));
+      chk.disabled = picked.length!==need;
+      slots.querySelectorAll('.slot.filled').forEach(s=> s.onclick=()=>{ picked.splice(+s.dataset.idx,1); redraw(); });
+    };
+    bank.querySelectorAll('.chip').forEach(c=> c.onclick=()=>{ if(picked.length<need && !picked.includes(+c.dataset.t)){ picked.push(+c.dataset.t); redraw(); } });
+    redraw();
+    chk.onclick=()=>{
+      const chosen = picked.map(ti=>ex.tokens[ti]);
+      const ok = JSON.stringify(chosen)===JSON.stringify(ex.solution);
+      judge(ok, ok?'Perfetto, ordine giusto! ✨':`Quasi! La sequenza corretta è: <code>${ex.solution.join(' ')}</code>`);
+    };
+  }
+  if(ex.type==='code'){
+    setPyStatus();
+    const ed=document.getElementById('editor'), out=document.getElementById('out');
+    ed.addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault(); const s=ed.selectionStart; ed.value=ed.value.slice(0,s)+'    '+ed.value.slice(ed.selectionEnd); ed.selectionStart=ed.selectionEnd=s+4; }});
+    document.getElementById('runBtn').onclick=async()=>{ await runPy(ed.value, out); };
+    document.getElementById('hintBtn').onclick=()=>{ toast('💡 '+ex.hint); pushTutor('bot', 'Suggerimento: '+ex.hint); };
+    document.getElementById('codeCheck').onclick=async()=>{
+      const res = await runPy(ed.value, out);
+      if(res.error){ judge(false,'Il codice dà un errore. Leggi il messaggio rosso: spesso dice la riga e cosa non va.'); return; }
+      const ok = res.out === ex.expect;
+      judge(ok, ok?'Codice corretto, gira e stampa il risultato giusto! 🎉'
+                 :`Il programma ha stampato:<br><code>${(res.out||'(niente)').trim()}</code><br>Atteso: <code>${ex.expect.trim()}</code>`);
+    };
+  }
+}
+
+/* ---------------- PYTHON (Skulpt) ---------------- */
+let pyReady = typeof Sk!=='undefined';
+function setPyStatus(){
+  const el=document.getElementById('pyStatus'); if(!el) return;
+  el.textContent = pyReady ? '▶ Pronto: scrivi ed esegui' : '⏳ Preparo Python…';
+}
+function runPy(code, outEl){
+  return new Promise(resolve=>{
+    if(typeof Sk==='undefined'){ outEl.innerHTML='<span class="err">Python non caricato: serve la connessione al primo avvio.</span>'; resolve({error:true,out:''}); return; }
+    let buf='';
+    Sk.configure({
+      output:t=>{ buf+=t; },
+      read:(x)=>{ if(Sk.builtinFiles===undefined||Sk.builtinFiles["files"][x]===undefined) throw "File not found: '"+x+"'"; return Sk.builtinFiles["files"][x]; },
+      __future__: Sk.python3,
+      execLimit: 8000,
+    });
+    Sk.misceval.asyncToPromise(()=> Sk.importMainWithBody("<stdin>", false, code, true))
+      .then(()=>{ outEl.textContent = buf || '(nessun output)'; resolve({error:false, out:buf}); })
+      .catch(e=>{ const msg=(e&&e.toString)?e.toString():'Errore'; outEl.innerHTML='<span class="err">'+escapeHtml(msg)+'</span>'; resolve({error:true, out:buf, msg}); });
+  });
+}
+
+/* ---------------- GIUDIZIO / FEEDBACK ---------------- */
+function feedbackBar(){
+  return `<div class="feedback" id="fb"><div class="row">
+    <div class="txt"><h3 id="fbTitle"></h3><p id="fbMsg"></p></div>
+    <button class="btn btn--lg" id="fbBtn" style="min-width:130px">Continua</button>
+  </div></div>`;
+}
+function judge(ok, msg){
+  if(ok){ LS.correct++; addXP(6); }
+  else { loseHeart(); }
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'win':'lose');
+  document.getElementById('fbTitle').textContent = ok?'Bravissimo!':'Ci sta, si impara così';
+  document.getElementById('fbMsg').innerHTML = msg;
+  updateTopStats();
+  const btn=document.getElementById('fbBtn');
+  btn.className='btn btn--lg '+(ok?'btn--green':'');
+  btn.textContent = (LS.step >= LS.lesson.exercises.length-1) ? 'Concludi' : 'Continua';
+  btn.onclick = nextStep;
+}
+function hideFeedback(){ const fb=document.getElementById('fb'); if(fb) fb.className='feedback'; }
+function nextStep(){
+  hideFeedback();
+  if(LS.step < LS.lesson.exercises.length-1){ LS.step++; drawLesson(); }
+  else finishLesson();
+}
+function finishLesson(){
+  const first = !isDone(LS.id);
+  if(first){ addXP(LS.lesson.xp); touchStreak(); }
+  state.completed[LS.id]=true; save();
+  confettiBurst();
+  app.querySelector('#exArea').innerHTML = `
+    <div class="card" style="padding:2rem 1.4rem;text-align:center">
+      <div style="font-size:3.4rem">🎉</div>
+      <h2 style="font-size:1.8rem;margin:.3rem 0">Lezione completata!</h2>
+      <p style="color:var(--muted-fg)">Hai guadagnato <b>${first?('+'+LS.lesson.xp+' XP bonus'):'ripasso'}</b> · Streak 🔥 ${state.streak}</p>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1.4rem">
+        <button class="btn btn--primary btn--lg" id="toPath">Torna al percorso</button>
+      </div>
+    </div>`;
+  document.getElementById('quit').style.visibility='hidden';
+  document.getElementById('toPath').onclick=()=>go('/percorso');
+  updateTopStats();
+}
+function updateTopStats(){
+  const bar=document.querySelector('.topbar'); if(bar) bar.outerHTML=topbar();
+}
+
+/* ---------------- PROFILO ---------------- */
+function renderProfile(){
+  const lv=levelOf(state.xp), next=xpForLevel(lv+1), cur=xpForLevel(lv);
+  const pct=Math.min(100,Math.round((state.xp-cur)/(next-cur)*100));
+  const doneCount=Object.keys(state.completed).length, totalPlayable=Object.keys(PLAYABLE).length;
+  app.innerHTML = topbar() + `<div class="view wrap">
+    <h1 style="font-size:1.9rem">Il tuo profilo</h1>
+    <div class="card" style="padding:1.3rem;margin:1rem 0;display:flex;align-items:center;gap:1rem">
+      <div style="font-size:2.6rem;border:3px solid var(--border);border-radius:16px;width:70px;height:70px;display:grid;place-items:center;background:var(--primary)">🧑‍💻</div>
+      <div style="flex:1">
+        <div style="font-family:'Fredoka';font-weight:700;font-size:1.3rem">Livello ${lv}</div>
+        <div class="progress" style="height:14px;margin:.4rem 0"><i style="width:${pct}%"></i></div>
+        <small style="color:var(--muted-fg)">${state.xp-cur} / ${next-cur} XP al livello ${lv+1}</small>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card kpi"><div class="n">⭐${state.xp}</div><div class="l">XP totali</div></div>
+      <div class="card kpi"><div class="n">🔥${state.streak}</div><div class="l">Streak</div></div>
+      <div class="card kpi"><div class="n">${'❤️'.repeat(state.hearts)||'🤍'}</div><div class="l">Vite</div></div>
+      <div class="card kpi"><div class="n">${doneCount}/${totalPlayable}</div><div class="l">Lezioni</div></div>
+    </div>
+    <button class="btn btn--block" id="reset" style="margin-top:1.6rem;background:#FFE0E0">↺ Azzera progressi</button>
+    <p class="note">I dati restano solo su questo dispositivo. Nessun account, nessun server.</p>
+  </div>` + bottomnav('profilo');
+  document.getElementById('reset').onclick=()=>{ if(confirm('Sicuro? Cancelli XP, streak e lezioni completate.')){ state=defaultState(); state.heartDay=todayStr(); save(); toast('Progressi azzerati'); router(); } };
+}
+
+/* ---------------- CLASSIFICA (locale, mock) ---------------- */
+const MOCK_LB = [['Giulia','🦊',420],['Marco','🐧',360],['Sara','🐨',300],['Luca','🐼',240],['Ilaria','🦁',180],['Dario','🐸',120],['Noemi','🐙',70]];
+function renderLeaderboard(){
+  const rows=[...MOCK_LB, ['Tu','🧑‍💻',state.xp,true]].sort((a,b)=>b[2]-a[2]);
+  app.innerHTML = topbar() + `<div class="view wrap">
+    <h1 style="font-size:1.9rem">Classifica</h1>
+    <p style="color:var(--muted-fg);margin-bottom:1rem">Sfida della settimana · guadagna XP per salire</p>
+    ${rows.map((r,i)=>`<div class="lb-row ${r[3]?'me':''}">
+      <span class="rk">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span>
+      <span class="av">${r[1]}</span><span class="nm">${r[0]}</span>
+      <span class="pts">${r[2]} XP</span></div>`).join('')}
+    <p class="note">Classifica dimostrativa. Con un backend diventerebbe reale tra utenti veri.</p>
+  </div>` + bottomnav('classifica');
+}
+
+/* ---------------- GLOSSARIO ---------------- */
+function renderGlossary(){
+  const draw=(q='')=>{
+    const list=GLOSSARY.filter(([t,d])=> (t+d).toLowerCase().includes(q.toLowerCase()));
+    const g=document.getElementById('gloss');
+    g.innerHTML = list.length?list.map(([t,d])=>`<div class="card term"><h3>${t}</h3><p>${d}</p></div>`).join('')
+      :`<div class="center-empty" style="grid-column:1/-1">Nessun termine trovato per &ldquo;${escapeHtml(q)}&rdquo;.</div>`;
+  };
+  app.innerHTML = topbar() + `<div class="view wrap">
+    <h1 style="font-size:1.9rem">Glossario</h1>
+    <p style="color:var(--muted-fg);margin:.2rem 0 1rem">Ogni parola che incontri, spiegata semplice.</p>
+    <input class="search" id="gsearch" placeholder="🔍 Cerca un termine (es. variabile)…">
+    <div class="gloss" id="gloss"></div>
+  </div>` + bottomnav('glossario');
+  draw();
+  document.getElementById('gsearch').oninput=e=>draw(e.target.value);
+}
+
+/* ============================================================
+   PROF. PYTHO — tutor a regole (offline). Aggancio AI pronto sotto.
+   ============================================================ */
+const fab=document.getElementById('tutorFab'), panel=document.getElementById('tutorPanel'),
+      overlay=document.getElementById('overlay'), body=document.getElementById('tutorBody'),
+      input=document.getElementById('tutorInput'), suggBox=document.getElementById('tutorSugg');
+let tutorOpened=false;
+function openTutor(){ panel.classList.add('show'); overlay.classList.add('show');
+  if(!tutorOpened){ tutorOpened=true; pushTutor('bot','Ciao! 🦉 Sono il Prof. Pytho. Chiedimi cosa vuoi: variabili, print, numeri, errori… oppure tocca un suggerimento qui sotto.'); }
+  setSuggestions(); setTimeout(()=>input.focus(),150); }
+function closeTutor(){ panel.classList.remove('show'); overlay.classList.remove('show'); }
+fab.onclick=openTutor; document.getElementById('tutorClose').onclick=closeTutor; overlay.onclick=closeTutor;
+document.getElementById('tutorSend').onclick=sendTutor;
+input.addEventListener('keydown',e=>{ if(e.key==='Enter') sendTutor(); });
+
+function pushTutor(who, html){
+  const d=document.createElement('div'); d.className='msg '+who; d.innerHTML=html; body.appendChild(d); body.scrollTop=body.scrollHeight;
+}
+function sendTutor(){
+  const q=input.value.trim(); if(!q) return; input.value='';
+  pushTutor('me', escapeHtml(q));
+  setTimeout(()=> pushTutor('bot', tutorAnswer(q)), 250);
+}
+function setSuggestions(){
+  const base=['Cos\'è una variabile?','Come stampo del testo?','Cos\'è un errore?','Differenza tra 3 e "3"?'];
+  suggBox.innerHTML = base.map(s=>`<button>${s}</button>`).join('');
+  suggBox.querySelectorAll('button').forEach(b=> b.onclick=()=>{ input.value=b.textContent; sendTutor(); });
+}
+// contesto: sa in che lezione sei
+let tutorCtx=null;
+function syncTutorContext(){ tutorCtx = (LS && location.hash.includes('lezione')) ? LS.lesson : null; }
+
+// base di conoscenza a regole (keyword -> risposta)
+function tutorAnswer(qraw){
+  const q=qraw.toLowerCase();
+  const has=(...k)=>k.some(w=>q.includes(w));
+  if(has('variabil','barattol','contenitor'))
+    return 'Una <b>variabile</b> è un contenitore con un nome. Le "metti dentro" un valore con <code>=</code> e la riusi dopo:<pre>squadra = "Ghetto FC"\nprint(squadra)</pre>';
+  if(has('print','stampa','mostra','schermo'))
+    return 'Con <code>print()</code> mostri qualcosa a schermo. Il testo va tra virgolette:<pre>print("Ciao!")</pre>';
+  if(has('errore','error','traceback','sbagli','non funziona','rosso'))
+    return 'Gli errori sono normali! Python ti dice la <b>riga</b> e il <b>tipo</b> di problema. Errori comuni: virgolette non chiuse, parentesi mancante, nome scritto male. Leggi l\'ultima riga del messaggio: è la più utile.';
+  if(has('f-string','fstring','format','inserire','dentro il testo'))
+    return 'Le <b>f-string</b> inseriscono variabili nel testo mettendo <code>f</code> davanti e <code>{ }</code> attorno al nome:<pre>nome = "Bari"\nprint(f"Ciao {nome}")</pre>';
+  if((has('3','"3"','numero','stringa') && has('differenz','diverso','tra')) || has('virgolette'))
+    return '<code>3</code> è un <b>numero</b> (ci fai i conti). <code>"3"</code> con le virgolette è <b>testo</b>. Infatti <code>3+2</code> fa <code>5</code>, ma <code>"3"+"2"</code> fa <code>"32"</code>.';
+  if(has('numer','somma','calcol','+','moltiplic','divisione'))
+    return 'Python fa i conti con <code>+ - * /</code>:<pre>print(3 + 2)  # 5\nprint(6 * 7)  # 42</pre> Ricorda: senza virgolette sono numeri veri.';
+  if(has('commento','#'))
+    return 'Un <b>commento</b> inizia con <code>#</code>: è una nota per te, Python la ignora.<pre># questo è un commento</pre>';
+  if(has('ciao','salve','hey','buongiorno','grazie'))
+    return 'Ehi! 🦉 Dimmi pure su cosa hai dubbi: una parola chiave (print, variabile, numeri…) e ti spiego.';
+  if(has('aiuto','hint','suggeriment','non so','bloccat') && tutorCtx)
+    return 'Per questa lezione «'+tutorCtx.title+'»: leggi bene la teoria in alto, poi negli esercizi di codice c\'è il pulsante <b>💡 Aiuto</b>. Prova e usa <b>▶ Esegui</b> per vedere cosa stampa.';
+  // fallback contestuale
+  if(tutorCtx)
+    return 'Ottima domanda! Siamo nella lezione «'+tutorCtx.title+'». Non ho una risposta pronta su questo, ma prova a riformulare con una parola chiave (es. <i>variabile</i>, <i>print</i>, <i>errore</i>). Nel frattempo rileggi l\'esempio di codice della teoria: di solito lì c\'è la chiave.';
+  return 'Non sono ancora sicuro su questo 🦉. Prova con una parola chiave come <i>variabile</i>, <i>print</i>, <i>numeri</i> o <i>errore</i>, e ti do la spiegazione con un esempio.';
+}
+/*  AGGANCIO AI LIVE (opzionale, per il futuro):
+    sostituisci tutorAnswer con una fetch al tuo backend/chiave Anthropic.
+    async function tutorAnswerAI(q){ const r=await fetch('/api/tutor',{...}); ... }   */
+
+/* ---------------- UTIL ---------------- */
+function escapeHtml(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){
+  const t=document.createElement('div'); t.textContent=msg;
+  t.style.cssText='position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);z-index:95;background:var(--fg);color:#fff;padding:.7rem 1.1rem;border:3px solid var(--border);border-radius:14px;font-weight:600;box-shadow:var(--sh-sm);max-width:90vw;text-align:center';
+  document.body.appendChild(t); setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';},1800); setTimeout(()=>t.remove(),2300);
+}
+function confettiBurst(){
+  const colors=['#FFC300','#00A6ED','#58CC02','#FF4B4B'];
+  for(let i=0;i<70;i++){ const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%4];
+    c.style.transform='rotate('+Math.random()*360+'deg)';
+    const dur=1.6+Math.random()*1.4; c.style.transition=`transform ${dur}s ease-in, top ${dur}s ease-in, opacity ${dur}s`;
+    document.body.appendChild(c);
+    requestAnimationFrame(()=>{ c.style.top='105vh'; c.style.transform='rotate('+(720+Math.random()*360)+'deg)'; c.style.opacity='0'; });
+    setTimeout(()=>c.remove(), dur*1000+100);
+  }
+}
+function owlSVG(){ return `<svg class="mascot" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="66" rx="40" ry="42" fill="#FFC300" stroke="#1C1C1E" stroke-width="4"/>
+  <path d="M28 42 Q30 20 44 30" stroke="#1C1C1E" stroke-width="4" fill="#FFC300"/>
+  <path d="M92 42 Q90 20 76 30" stroke="#1C1C1E" stroke-width="4" fill="#FFC300"/>
+  <circle cx="46" cy="56" r="16" fill="#fff" stroke="#1C1C1E" stroke-width="4"/>
+  <circle cx="74" cy="56" r="16" fill="#fff" stroke="#1C1C1E" stroke-width="4"/>
+  <circle cx="48" cy="58" r="6" fill="#1C1C1E"/><circle cx="72" cy="58" r="6" fill="#1C1C1E"/>
+  <path d="M54 72 L60 80 L66 72 Z" fill="#00A6ED" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 96 q20 14 40 0" stroke="#1C1C1E" stroke-width="4" fill="none"/>
+</svg>`; }
+
+/* ---------------- BOOT ---------------- */
+window.addEventListener('load', ()=>{ pyReady=(typeof Sk!=='undefined'); setPyStatus(); });
+router();
+</script>
+</body>
+</html>
